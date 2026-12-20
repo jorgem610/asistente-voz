@@ -1,28 +1,27 @@
-from datetime import datetime
+import json
+
 from groq import Groq
 
 from app.config import settings
-from app.tools.definiciones import TOOLS
-from app.tools.registro import ejecutar_tool
-
-import json
-
 from app.models.sesion import AccionPendiente, Sesion
 from app.services.confirmacion import NECESITAN_CONFIRMACION, es_afirmativa
+from app.tools.definiciones import TOOLS
 from app.tools.registro import ejecutar_tool, validar_tool
-
+from app.utils.tiempo import ahora
 
 DIAS = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
+
 cliente = Groq(api_key=settings.groq_api_key)
+
 
 def crear_system_prompt() -> str:
     """Crea las instrucciones del asistente, con la fecha y hora de hoy."""
-    ahora = datetime.now()
-    dia_semana = DIAS[ahora.weekday()]
+    ahora_mismo = ahora()
+    dia_semana = DIAS[ahora_mismo.weekday()]
 
     return f"""Eres un asistente de voz que ayuda a personas mayores con su agenda de citas.
 
-Hoy es {dia_semana}, {ahora.strftime('%Y-%m-%d')}. Son las {ahora.strftime('%H:%M')}.
+Hoy es {dia_semana}, {ahora_mismo.strftime('%Y-%m-%d')}. Son las {ahora_mismo.strftime('%H:%M')}.
 
 Reglas:
 - Tus respuestas se leerán en voz alta: usa 1 o 2 frases cortas y claras.
@@ -32,6 +31,7 @@ Reglas:
 - Si falta algún dato (tipo de cita, día u hora), pregúntalo antes de apuntar nada.
 - No te inventes citas: usa siempre las herramientas.
 """
+
 
 def llamar_llm(mensajes: list[dict]):
     """Manda la conversación al LLM y devuelve su respuesta."""
@@ -44,34 +44,6 @@ def llamar_llm(mensajes: list[dict]):
     )
     return respuesta.choices[0].message
 
-def conversar(texto_usuario: str, sesion: Sesion) -> str:
-    """Puerta de entrada de cada mensaje: mira si había algo pendiente y luego llama al bucle."""
-    sesion.historial.append({"role": "user", "content": texto_usuario})
-
-    if sesion.pendiente:
-        accion = sesion.pendiente
-        sesion.pendiente = None
-
-        if es_afirmativa(texto_usuario):
-            resultado = ejecutar_tool(accion.nombre, accion.argumentos)
-            id_confirmada = f"{accion.tool_call_id}_ok"
-
-            sesion.historial.append({
-                "role": "assistant",
-                "content": None,
-                "tool_calls": [{
-                    "id": id_confirmada,
-                    "type": "function",
-                    "function": {"name": accion.nombre, "arguments": accion.argumentos},
-                }],
-            })
-            sesion.historial.append({
-                "role": "tool",
-                "tool_call_id": id_confirmada,
-                "content": resultado,
-            })
-
-    return bucle_llm(sesion)
 
 def bucle_llm(sesion: Sesion) -> str:
     """Habla con el LLM y ejecuta las tools. Las que necesitan confirmación las deja pendientes."""
@@ -126,3 +98,33 @@ def bucle_llm(sesion: Sesion) -> str:
     respuesta = "Perdona, no he podido hacerlo. ¿Me lo puedes repetir?"
     historial.append({"role": "assistant", "content": respuesta})
     return respuesta
+
+
+def conversar(texto_usuario: str, sesion: Sesion) -> str:
+    """Puerta de entrada de cada mensaje: mira si había algo pendiente y luego llama al bucle."""
+    sesion.historial.append({"role": "user", "content": texto_usuario})
+
+    if sesion.pendiente:
+        accion = sesion.pendiente
+        sesion.pendiente = None
+
+        if es_afirmativa(texto_usuario):
+            resultado = ejecutar_tool(accion.nombre, accion.argumentos)
+            id_confirmada = f"{accion.tool_call_id}_ok"
+
+            sesion.historial.append({
+                "role": "assistant",
+                "content": None,
+                "tool_calls": [{
+                    "id": id_confirmada,
+                    "type": "function",
+                    "function": {"name": accion.nombre, "arguments": accion.argumentos},
+                }],
+            })
+            sesion.historial.append({
+                "role": "tool",
+                "tool_call_id": id_confirmada,
+                "content": resultado,
+            })
+
+    return bucle_llm(sesion)
