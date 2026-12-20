@@ -1,16 +1,23 @@
-from datetime import datetime
-
 from sqlmodel import Session, select
 
 from app.db import engine
 from app.models.cita import Cita
-from app.utils.tiempo import ahora
+from app.utils.tiempo import a_texto_local, ahora, crear_fecha_hora
+
+
+def _cita_a_dict(cita: Cita) -> dict:
+    """Prepara una cita para el LLM, con la hora en horario de España."""
+    return {
+        "id": cita.id,
+        "especialidad": cita.especialidad,
+        "fecha_hora": a_texto_local(cita.fecha_hora),
+    }
 
 
 def validar_cita(especialidad: str, fecha: str, hora: str) -> str | None:
     """Comprueba si se puede apuntar la cita. Devuelve el error, o None si todo está bien."""
     try:
-        fecha_hora = datetime.strptime(f"{fecha} {hora}", "%Y-%m-%d %H:%M")
+        fecha_hora = crear_fecha_hora(fecha, hora)
     except ValueError:
         return "La fecha o la hora no tienen un formato válido."
 
@@ -32,21 +39,18 @@ def apuntar_cita(especialidad: str, fecha: str, hora: str) -> dict:
     if error:
         return {"ok": False, "mensaje": error}
 
-    cita = Cita(
-        especialidad=especialidad,
-        fecha_hora=datetime.strptime(f"{fecha} {hora}", "%Y-%m-%d %H:%M"),
-        creada_en=ahora(),
-    )
+    cita = Cita(especialidad=especialidad, fecha_hora=crear_fecha_hora(fecha, hora))
 
     with Session(engine) as db:
         db.add(cita)
         db.commit()
         db.refresh(cita)
+        datos = _cita_a_dict(cita)
 
     return {
         "ok": True,
         "mensaje": f"Cita de {especialidad} apuntada para el {fecha} a las {hora}.",
-        "cita": cita.model_dump(mode="json"),
+        "cita": datos,
     }
 
 
@@ -58,14 +62,15 @@ def ver_mis_citas() -> dict:
             .where(Cita.fecha_hora >= ahora())
             .order_by(Cita.fecha_hora)
         ).all()
+        citas = [_cita_a_dict(cita) for cita in proximas]
 
-    if not proximas:
+    if not citas:
         return {"ok": True, "mensaje": "No tienes ninguna cita pendiente.", "citas": []}
 
     return {
         "ok": True,
-        "mensaje": f"Tienes {len(proximas)} cita(s) pendiente(s).",
-        "citas": [cita.model_dump(mode="json") for cita in proximas],
+        "mensaje": f"Tienes {len(citas)} cita(s) pendiente(s).",
+        "citas": citas,
     }
 
 
