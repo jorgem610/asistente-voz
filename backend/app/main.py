@@ -4,18 +4,19 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.routes.asistente import router as asistente_router
+from app.api.routes.notificaciones import router as notificaciones_router
 from app.config import settings
-from app.db import crear_tablas  # 👈 nuevo
+from app.db import crear_tablas
 
 
-@asynccontextmanager  # 👈 nuevo
+@asynccontextmanager
 async def lifespan(app: FastAPI):
     """Lo que se hace al arrancar y al apagar el servidor."""
     crear_tablas()
     yield
 
 
-app = FastAPI(title="Asistente de voz", version="0.1.0", lifespan=lifespan)  # 👈 nuevo
+app = FastAPI(title="Asistente de voz", version="0.2.0", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -25,6 +26,7 @@ app.add_middleware(
 )
 
 app.include_router(asistente_router)
+app.include_router(notificaciones_router)
 
 
 @app.get("/salud")

@@ -34,16 +34,24 @@
     </button>
 
     <p class="estado-texto">
-      @switch (estado()) {
-        @case ('escuchando') { Te escucho… toca para terminar }
-        @case ('pensando') { Pensando… }
-        @case ('hablando') { Hablando… }
-        @default { Toca el círculo para hablar }
+      @if (audioPendiente()) {
+        Toca el círculo para escuchar el recordatorio
+      } @else {
+        @switch (estado()) {
+          @case ('escuchando') { Te escucho… toca para terminar }
+          @case ('pensando') { Pensando… }
+          @case ('hablando') { Hablando… }
+          @default { Toca el círculo para hablar }
+        }
       }
     </p>
 
     @if (error()) {
       <p class="error" role="alert">{{ error() }}</p>
+    }
+
+    @if (notificaciones.disponibles && !notificaciones.activadas()) {
+      <button class="boton-avisos" (click)="activarAvisos()">🔔 Activar avisos</button>
     }
   </div>
 </main>

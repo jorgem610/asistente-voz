@@ -59,4 +59,29 @@ TOOLS = [
             },
         },
     },
+    {
+        "type": "function",
+        "function": {
+            "name": "crear_recordatorio",
+            "description": (
+                "Programa un aviso al móvil del usuario antes de una cita. "
+                "Úsala solo si el usuario ha dicho que sí quiere un recordatorio. "
+                "Si no sabes el id de la cita, llama antes a ver_mis_citas."
+            ),
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "cita_id": {
+                        "type": "integer",
+                        "description": "El id de la cita, sacado de apuntar_cita o de ver_mis_citas.",
+                    },
+                    "horas_antes": {
+                        "type": "integer",
+                        "description": "Cuántas horas antes de la cita avisar. El día antes = 24. Una hora antes = 1.",
+                    },
+                },
+                "required": ["cita_id", "horas_antes"],
+            },
+        },
+    },
 ]

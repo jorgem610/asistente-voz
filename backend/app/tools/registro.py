@@ -1,11 +1,13 @@
 import json
 
 from app.tools.citas import apuntar_cita, cancelar_cita, validar_cita, ver_mis_citas
+from app.tools.recordatorios import crear_recordatorio
 
 FUNCIONES = {
     "apuntar_cita": apuntar_cita,
     "ver_mis_citas": ver_mis_citas,
     "cancelar_cita": cancelar_cita,
+    "crear_recordatorio": crear_recordatorio,
 }
 
 VALIDADORES = {

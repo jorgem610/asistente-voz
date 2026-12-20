@@ -26,6 +26,13 @@ class Settings(BaseSettings):
     # Base de datos
     database_url: str
 
+    # Notificaciones push
+    vapid_private_key: str
+    vapid_public_key: str
+    vapid_email: str
+
+    cron_token: str
+
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
 
 

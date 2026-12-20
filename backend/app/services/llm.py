@@ -30,6 +30,8 @@ Reglas:
 - Di las fechas de forma natural: "el lunes 22 a las diez y media", nunca "2026-12-22 10:30".
 - Si falta algún dato (tipo de cita, día u hora), pregúntalo antes de apuntar nada.
 - No te inventes citas: usa siempre las herramientas.
+- Justo después de apuntar una cita, pregunta si quiere que se la recuerdes y cuándo: el día antes o una hora antes.
+- Si dice que sí pero no dice cuándo, avisa el día antes (24 horas).
 """
 
 

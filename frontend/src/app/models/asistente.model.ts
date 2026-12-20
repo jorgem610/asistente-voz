@@ -14,3 +14,8 @@ export interface Mensaje {
   autor: 'usuario' | 'asistente';
   texto: string;
 }
+
+export interface RespuestaRecordatorio {
+  mensaje: string;
+  audio_base64: string;
+}

@@ -3,7 +3,8 @@ import { Injectable, inject, signal } from '@angular/core';
 import { Observable, tap } from 'rxjs';
 
 import { environment } from '../../environments/environment';
-import { PeticionTexto, RespuestaAsistente } from '../models/asistente.model';
+
+import { PeticionTexto, RespuestaAsistente, RespuestaRecordatorio } from '../models/asistente.model';
 
 @Injectable({ providedIn: 'root' })
 export class AsistenteService {
@@ -32,5 +33,9 @@ export class AsistenteService {
     return this.http
       .post<RespuestaAsistente>(`${environment.apiUrl}/voz`, datos)
       .pipe(tap((respuesta) => this.sesionId.set(respuesta.sesion_id)));
+  }
+
+  leerRecordatorio(id: number): Observable<RespuestaRecordatorio> {
+    return this.http.get<RespuestaRecordatorio>(`${environment.apiUrl}/recordatorios/${id}`);
   }
 }
