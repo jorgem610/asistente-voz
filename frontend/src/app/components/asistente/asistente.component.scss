@@ -1,0 +1,279 @@
+:host {
+  display: block;
+}
+
+.asistente {
+  --color-1: #38bdf8;
+  --color-2: #6366f1;
+
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  min-height: 100dvh;
+  padding: 3rem 1.5rem;
+  background: radial-gradient(circle at 50% 35%, #1e293b 0%, #0b1120 70%);
+  color: #f8fafc;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  text-align: center;
+
+  &[data-estado='escuchando'] {
+    --color-1: #f87171;
+    --color-2: #e11d48;
+  }
+  &[data-estado='pensando'] {
+    --color-1: #fbbf24;
+    --color-2: #f97316;
+  }
+  &[data-estado='hablando'] {
+    --color-1: #34d399;
+    --color-2: #059669;
+  }
+}
+
+/* ---------- Texto ---------- */
+.conversacion {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.25rem;
+  width: 100%;
+  max-width: 36rem;
+}
+
+.respuesta {
+  margin: 0;
+  font-size: clamp(1.7rem, 5vw, 2.3rem);
+  font-weight: 600;
+  line-height: 1.35;
+  animation: aparecer 0.4s ease;
+}
+
+.dicho {
+  margin: 0;
+  font-size: 1.2rem;
+  color: #94a3b8;
+}
+
+/* ---------- Botón (orbe) ---------- */
+.zona-boton {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.orbe {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 13rem;
+  height: 13rem;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+
+  &:focus-visible {
+    outline: 4px solid #fff;
+    outline-offset: 6px;
+  }
+
+  &:disabled {
+    cursor: wait;
+  }
+}
+
+.nucleo {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 9.5rem;
+  height: 9.5rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, var(--color-1), var(--color-2));
+  box-shadow: 0 0 50px var(--color-1), inset 0 -10px 25px rgba(0, 0, 0, 0.25);
+  transition: background 0.4s, box-shadow 0.4s;
+  animation: respirar 4s ease-in-out infinite;
+
+  svg {
+    width: 3.75rem;
+    height: 3.75rem;
+    fill: #fff;
+  }
+}
+
+.anillo {
+  position: absolute;
+  inset: 1.75rem;
+  border: 3px solid var(--color-1);
+  border-radius: 50%;
+  opacity: 0;
+}
+
+/* Escuchando: ondas que salen del círculo */
+.asistente[data-estado='escuchando'] {
+  .anillo {
+    animation: onda 1.6s ease-out infinite;
+  }
+  .anillo.retraso {
+    animation-delay: 0.8s;
+  }
+  .nucleo {
+    animation: latir 1s ease-in-out infinite;
+  }
+}
+
+/* Pensando: un anillo que gira */
+.asistente[data-estado='pensando'] .anillo:first-child {
+  inset: 0.75rem;
+  opacity: 1;
+  border-style: dashed;
+  animation: girar 3s linear infinite;
+}
+
+/* Hablando: late más rápido */
+.asistente[data-estado='hablando'] .nucleo {
+  animation: latir 0.6s ease-in-out infinite;
+}
+
+.estado-texto {
+  min-height: 1.6em;
+  margin: 0;
+  font-size: 1.35rem;
+  color: #cbd5e1;
+}
+
+.error {
+  max-width: 32rem;
+  margin: 0;
+  padding: 1rem 1.25rem;
+  border: 1px solid rgba(248, 113, 113, 0.4);
+  border-radius: 1rem;
+  background: rgba(248, 113, 113, 0.15);
+  color: #fecaca;
+  font-size: 1.15rem;
+}
+
+/* ---------- Animaciones ---------- */
+@keyframes respirar {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.04); }
+}
+
+@keyframes latir {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+
+@keyframes onda {
+  0% { transform: scale(0.8); opacity: 0.8; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+
+@keyframes girar {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes aparecer {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Si el móvil tiene las animaciones desactivadas, las respetamos */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+  }
+}
+
+/* ---------- Responsive ---------- */
+
+/* Móviles pequeños */
+@media (max-width: 380px) {
+  .asistente {
+    gap: 1.5rem;
+    padding: 2rem 1rem;
+  }
+
+  .orbe {
+    width: 11rem;
+    height: 11rem;
+  }
+
+  .nucleo {
+    width: 8rem;
+    height: 8rem;
+
+    svg {
+      width: 3.25rem;
+      height: 3.25rem;
+    }
+  }
+
+  .estado-texto {
+    font-size: 1.2rem;
+  }
+}
+
+/* Móvil en horizontal (poca altura): texto a un lado y botón al otro */
+@media (max-height: 500px) and (orientation: landscape) {
+  .asistente {
+    flex-direction: row;
+    justify-content: center;
+    gap: 3rem;
+    padding: 1rem 2rem;
+  }
+
+  .conversacion {
+    max-width: 28rem;
+    text-align: left;
+  }
+
+  .respuesta {
+    font-size: 1.5rem;
+  }
+
+  .orbe {
+    width: 9rem;
+    height: 9rem;
+  }
+
+  .nucleo {
+    width: 7rem;
+    height: 7rem;
+
+    svg {
+      width: 2.75rem;
+      height: 2.75rem;
+    }
+  }
+}
+
+/* Tablet y ordenador: botón más grande */
+@media (min-width: 768px) and (min-height: 700px) {
+  .orbe {
+    width: 15rem;
+    height: 15rem;
+  }
+
+  .nucleo {
+    width: 11rem;
+    height: 11rem;
+
+    svg {
+      width: 4.25rem;
+      height: 4.25rem;
+    }
+  }
+
+  .estado-texto {
+    font-size: 1.5rem;
+  }
+}

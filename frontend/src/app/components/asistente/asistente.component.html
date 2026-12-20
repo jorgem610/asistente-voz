@@ -1,0 +1,49 @@
+<main class="asistente" [attr.data-estado]="estado()">
+  <section class="conversacion" aria-live="polite">
+    @if (ultimaRespuesta()) {
+      <p class="respuesta">{{ ultimaRespuesta() }}</p>
+    } @else {
+      <p class="respuesta">Hola, ¿en qué te ayudo?</p>
+    }
+
+    @if (ultimoMensajeUsuario()) {
+      <p class="dicho">Has dicho: «{{ ultimoMensajeUsuario() }}»</p>
+    }
+  </section>
+
+  <div class="zona-boton">
+    <button
+      class="orbe"
+      (click)="alternarGrabacion()"
+      [disabled]="cargando()"
+      [attr.aria-label]="grabadora.grabando() ? 'Terminar de hablar' : 'Empezar a hablar'"
+    >
+      <span class="anillo"></span>
+      <span class="anillo retraso"></span>
+      <span class="nucleo">
+        @if (grabadora.grabando()) {
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="6" y="6" width="12" height="12" rx="2" />
+          </svg>
+        } @else {
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z" />
+          </svg>
+        }
+      </span>
+    </button>
+
+    <p class="estado-texto">
+      @switch (estado()) {
+        @case ('escuchando') { Te escucho… toca para terminar }
+        @case ('pensando') { Pensando… }
+        @case ('hablando') { Hablando… }
+        @default { Toca el círculo para hablar }
+      }
+    </p>
+
+    @if (error()) {
+      <p class="error" role="alert">{{ error() }}</p>
+    }
+  </div>
+</main>
