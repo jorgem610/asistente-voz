@@ -8,14 +8,14 @@ from app.models.recordatorio import Recordatorio
 from app.utils.tiempo import ZONA, ahora
 
 
-def crear_recordatorio(cita_id: int, horas_antes: int) -> dict:
+def crear_recordatorio(cita_id: int, minutos_antes: int) -> dict:
     """Programa un aviso unas horas antes de una cita."""
     with Session(engine) as db:
         cita = db.get(Cita, cita_id)
         if cita is None:
             return {"ok": False, "mensaje": f"No existe ninguna cita con el id {cita_id}."}
 
-        enviar_en = cita.fecha_hora - timedelta(hours=horas_antes)
+        enviar_en = cita.fecha_hora - timedelta(minutes=minutos_antes)
         if enviar_en <= ahora():
             return {"ok": False, "mensaje": "Ya es demasiado tarde para avisar con tanta antelación."}
 
@@ -28,4 +28,4 @@ def crear_recordatorio(cita_id: int, horas_antes: int) -> dict:
         db.add(Recordatorio(cita_id=cita_id, enviar_en=enviar_en, mensaje=mensaje))
         db.commit()
 
-    return {"ok": True, "mensaje": f"Recordatorio programado: avisaré {horas_antes} horas antes."}
+        return {"ok": True, "mensaje": f"Recordatorio programado: avisaré {minutos_antes} minutos antes."}

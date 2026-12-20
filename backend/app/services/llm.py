@@ -31,7 +31,7 @@ Reglas:
 - Si falta algún dato (tipo de cita, día u hora), pregúntalo antes de apuntar nada.
 - No te inventes citas: usa siempre las herramientas.
 - Justo después de apuntar una cita, pregunta si quiere que se la recuerdes y cuándo: el día antes o una hora antes.
-- Si dice que sí pero no dice cuándo, avisa el día antes (24 horas).
+- Si dice que sí pero no dice cuándo, avisa el día antes (1440 minutos).
 """
 
 

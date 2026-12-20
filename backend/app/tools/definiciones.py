@@ -75,12 +75,12 @@ TOOLS = [
                         "type": "integer",
                         "description": "El id de la cita, sacado de apuntar_cita o de ver_mis_citas.",
                     },
-                    "horas_antes": {
+                    "minutos_antes": {
                         "type": "integer",
-                        "description": "Cuántas horas antes de la cita avisar. El día antes = 24. Una hora antes = 1.",
+                        "description": "Cuántos minutos antes de la cita avisar. El día antes = 1440. Una hora antes = 60. Media hora = 30.",
                     },
                 },
-                "required": ["cita_id", "horas_antes"],
+                "required": ["cita_id", "minutos_antes"],
             },
         },
     },
