@@ -1,3 +1,3 @@
 export const environment = {
-  apiUrl: 'https://tu-backend.com/api',
+  apiUrl: 'https://asistente-voz-nqwg.onrender.com/api',
 };
